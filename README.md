@@ -73,6 +73,39 @@
 
 ---
 
+## Screenshots
+
+<div align="center">
+  <table>
+    <tr>
+      <td width="50%"><img src="./screenshots/quizzverse_home.png" alt="Landing Page" width="100%" /></td>
+      <td width="50%"><img src="./screenshots/quizzverse_dashboard.png" alt="Dashboard" width="100%" /></td>
+    </tr>
+    <tr>
+      <td align="center"><em>Landing page with animated hero, features, and testimonial</em></td>
+      <td align="center"><em>User dashboard showing stats, quick actions, and recent quizzes</em></td>
+    </tr>
+    <tr>
+      <td width="50%"><img src="./screenshots/quizzverse_gen.png" alt="Quiz Generator" width="100%" /></td>
+      <td width="50%"><img src="./screenshots/quizzverse_createroom.png" alt="Create Room" width="100%" /></td>
+    </tr>
+    <tr>
+      <td align="center"><em>AI quiz generator — pick a topic, set difficulty, and play</em></td>
+      <td align="center"><em>Create a multiplayer room with QR invite and video support</em></td>
+    </tr>
+    <tr>
+      <td width="50%"><img src="./screenshots/quizzverse_chat.png" alt="QuizzBot Chat" width="100%" /></td>
+      <td width="50%"><img src="./screenshots/quizzverse_achieve.png" alt="Achievements" width="100%" /></td>
+    </tr>
+    <tr>
+      <td align="center"><em>QuizzBot AI tutor with file upload, voice recording, and markdown responses</em></td>
+      <td align="center"><em>14 unlockable badges with progress tracking and celebration popup</em></td>
+    </tr>
+  </table>
+</div>
+
+---
+
 ## Tech Stack
 
 ### Frontend
