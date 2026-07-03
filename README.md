@@ -17,7 +17,7 @@
 
 ## Overview
 
-**QuizzVerse** is a full-stack AI-powered quiz platform that lets you generate smart quizzes on any topic, play solo or with friends in real-time multiplayer rooms, review mistakes with AI-powered flashcards, and earn achievements — all powered by Groq Cloud AI.
+**QuizzVerse** is a full-stack AI-powered quiz platform that lets you generate smart quizzes on any topic, play solo or with friends in real-time multiplayer rooms, review mistakes with AI-powered flashcards, and earn achievements  all powered by Groq Cloud AI.
 
 ### Live Demo
 
