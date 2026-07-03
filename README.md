@@ -568,42 +568,6 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 ---
 
-## Created by
-
-<div align="center">
-  <img src="https://avatars.githubusercontent.com/MuhammadHamza123c" alt="Hamza" width="100" style="border-radius: 50%;" />
-  <h3>Muhammad Hamza</h3>
-  <p><em>Data Scientist · Full-Stack Developer · AI Enthusiast</em></p>
-  <p>
-    <a href="https://github.com/MuhammadHamza123c">GitHub</a> ·
-    <a href="https://quizzverse.vercel.app">QuizzVerse Live</a>
-  </p>
-</div>
-
-### What I Built
-
-I designed and developed the entire QuizzVerse platform end-to-end:
-
-- **Backend** — 31 REST API endpoints + WebSocket multiplayer with 14 message types. AI integration with Groq for quiz generation, semantic answer judging, chat, and Whisper transcription. FastAPI + Supabase + custom WebSocket RoomManager.
-- **Frontend** — Every page built from scratch: landing, dashboard, quiz player, multiplayer rooms, chat, flashcards, achievements. Custom dark-glassmorphic design system with 14 animations, fully mobile-responsive.
-- **AI Pipeline** — 4-layer fill-in-the-blank judging (exact match → transliteration normalization → fuzzy matching → LLM semantic evaluation), prompt-engineered quiz generation without `response_format` support, and a document parser supporting PDF/DOCX/TXT/JSON.
-- **Infrastructure** — Vercel deployment for both frontend and backend, dual-mode WebSocket/REST architecture for serverless compatibility, and environment variable management across Supabase, Groq, and LiveKit.
-
----
-
-### Recent Projects
-
-| Project | Description | Tech |
-|---|---|---|
-| [MovieSphere](https://github.com/MuhammadHamza123c/MovieSphere) | Movie discovery platform | JavaScript |
-| [TalentPilot](https://github.com/MuhammadHamza123c/TalentPilot) | AI-powered talent management | HTML |
-| [SoulPalm](https://github.com/MuhammadHamza123c/SoulPalm) | Mental wellness companion | HTML |
-| [alexa_bot](https://github.com/MuhammadHamza123c/alexa_bot) | Voice-controlled assistant | Python |
-| [TextGuard-AI-vs-Human](https://github.com/MuhammadHamza123c/TextGuard-AI-vs-Human) | AI text classifier | Python |
-| [summary-keyword-agent](https://github.com/MuhammadHamza123c/summary-keyword-agent) | LangChain + Gemini AI agent | Jupyter Notebook |
-
----
-
 <div align="center">
   <p>Designed &amp; developed by <strong>Hamza</strong></p>
   <p>
