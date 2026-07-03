@@ -562,7 +562,9 @@ Set these environment variables in your Vercel project:
 
 ## License
 
-This project is private and unlicensed — all rights reserved.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 ---
 
