@@ -6,7 +6,7 @@ import Link from "next/link"
 import { supabase } from "@/lib/supabase"
 import { api } from "@/lib/api"
 import BadgePopup from "@/components/BadgePopup"
-import { FileText, Upload, Loader2, Sparkles, File, Play, ArrowRight, Clock, CheckCircle2, AlertCircle, CloudUpload, Trash2, Download } from "lucide-react"
+import { FileText, Upload, Loader2, Sparkles, File, Play, ArrowRight, Clock, CheckCircle2, AlertCircle, CloudUpload, Trash2, Download, Volume2 } from "lucide-react"
 
 export default function DocumentsPage() {
   const [user, setUser] = useState<any>(null)
@@ -16,10 +16,12 @@ export default function DocumentsPage() {
   const [generating, setGenerating] = useState<string | null>(null)
   const [quizResult, setQuizResult] = useState<any>(null)
   const [lastTimer, setLastTimer] = useState(30)
+  const [lastVoiceMode, setLastVoiceMode] = useState(false)
   const [deleting, setDeleting] = useState<string | null>(null)
   const [badgePopup, setBadgePopup] = useState<any>(null)
   const [questionCounts, setQuestionCounts] = useState<Record<string, number>>({})
   const [timerSettings, setTimerSettings] = useState<Record<string, number>>({})
+  const [voiceModes, setVoiceModes] = useState<Record<string, boolean>>({})
   const [error, setError] = useState("")
   const [roomNames, setRoomNames] = useState<Record<string, string>>({})
   const [roomCreating, setRoomCreating] = useState<string | null>(null)
@@ -108,6 +110,7 @@ export default function DocumentsPage() {
       const result = await api.documents.generateQuiz(docId, numQ, "medium")
       setQuizResult(result)
       setLastTimer(timer)
+      setLastVoiceMode(voiceModes[docId] || false)
       api.achievements.check({ event: "document_quiz" })
         .then((res) => { if (res.new_achievements?.length > 0) setBadgePopup(res.new_achievements[0]) })
         .catch(() => {})
@@ -127,6 +130,7 @@ export default function DocumentsPage() {
         num_questions: numQ,
         difficulty: "medium",
         time_per_question: timer,
+        voice_mode: voiceModes[docId] || false,
       })
       router.push(`/rooms/${result.room_code}`)
     } catch (err: any) {
@@ -242,7 +246,7 @@ export default function DocumentsPage() {
               </div>
               <div className="flex gap-3 shrink-0">
                 <Link
-                  href={`/quiz/${quizResult.quiz_id}?timer=${lastTimer}`}
+                  href={`/quiz/${quizResult.quiz_id}?timer=${lastTimer}${lastVoiceMode ? "&voice=1" : ""}`}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <Play className="w-4 h-4" /> Play Quiz
@@ -350,6 +354,26 @@ export default function DocumentsPage() {
                         </div>
                       </div>
                     </div>
+
+                    <label className="flex items-center justify-between cursor-pointer mb-4">
+                      <div className="flex items-center gap-2">
+                        <Volume2 className="w-3.5 h-3.5 text-purple-400" />
+                        <span className="text-xs font-medium text-gray-500">Voice mode</span>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={voiceModes[docId] || false}
+                        onClick={() => setVoiceModes(prev => ({ ...prev, [docId]: !prev[docId] }))}
+                        className={`relative w-9 h-5 rounded-full transition-colors ${
+                          voiceModes[docId] ? "bg-purple-500" : "bg-white/[0.08]"
+                        }`}
+                      >
+                        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+                          voiceModes[docId] ? "translate-x-4" : "translate-x-0"
+                        }`} />
+                      </button>
+                    </label>
 
                     {/* Generate button */}
                     <button
