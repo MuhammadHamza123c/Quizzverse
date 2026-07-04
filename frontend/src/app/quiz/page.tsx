@@ -186,6 +186,7 @@ export default function QuizPage() {
 
   useEffect(() => {
     setFillBlankValue("")
+    setSpokenText("")
   }, [currentQ])
 
   useEffect(() => {

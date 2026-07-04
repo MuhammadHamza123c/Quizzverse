@@ -458,6 +458,10 @@ function RoomContent() {
   }, [])
 
   useEffect(() => {
+    setSpokenText("")
+  }, [currentQ])
+
+  useEffect(() => {
     if (!voiceMode || gameState !== "playing" || !currentQ || answerResult) return
     const timer = setTimeout(() => speakQuestion(currentQ), 300)
     return () => clearTimeout(timer)

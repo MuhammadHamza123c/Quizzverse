@@ -71,6 +71,7 @@ export default function QuizDetail() {
 
   useEffect(() => {
     setFillBlankValue("")
+    setSpokenText("")
   }, [currentQ])
 
   useEffect(() => {
