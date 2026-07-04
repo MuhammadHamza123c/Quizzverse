@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/api"
 import BadgePopup from "@/components/BadgePopup"
-import { Brain, Loader2, ArrowLeft, CheckCircle2, AlertCircle, Lightbulb, SkipForward, Clock, Download } from "lucide-react"
+import { Brain, Loader2, ArrowLeft, CheckCircle2, AlertCircle, Lightbulb, SkipForward, Clock, Download, Mic, Volume2, VolumeX } from "lucide-react"
 import Link from "next/link"
 
 export default function QuizDetail() {
@@ -26,7 +26,13 @@ export default function QuizDetail() {
   const [timeLeft, setTimeLeft] = useState(paramTimer)
   const [fillBlankValue, setFillBlankValue] = useState("")
   const [badgePopup, setBadgePopup] = useState<any>(null)
+  const [voiceMode, setVoiceMode] = useState(false)
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const [isListening, setIsListening] = useState(false)
+  const [spokenText, setSpokenText] = useState("")
+  const [voiceSupported, setVoiceSupported] = useState(true)
   const timerRef = useRef<any>(null)
+  const recognitionRef = useRef<any>(null)
 
   useEffect(() => {
     api.quizzes.get(id as string).then((res) => {
@@ -66,6 +72,112 @@ export default function QuizDetail() {
   useEffect(() => {
     setFillBlankValue("")
   }, [currentQ])
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+      if (!SpeechRecognition) setVoiceSupported(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel()
+      }
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop() } catch {}
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!voiceMode || !data || showResult || answerResult) return
+    const q = data.questions[currentQ]
+    if (!q) return
+    const timer = setTimeout(() => speakQuestion(q), 300)
+    return () => clearTimeout(timer)
+  }, [voiceMode, currentQ, data, showResult, answerResult])
+
+  const speakQuestion = (q: any) => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return
+    window.speechSynthesis.cancel()
+    let text = q.question_text
+    if (q.options && Object.keys(q.options).length > 0) {
+      text += ". Options: " + Object.entries(q.options).map(([k, v]) => `${k}, ${v}`).join(". ")
+    }
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.rate = 0.9
+    utterance.pitch = 1.0
+    utterance.onstart = () => setIsSpeaking(true)
+    utterance.onend = () => {
+      setIsSpeaking(false)
+      if (voiceMode && q.question_type !== "fill_blank" && answers[currentQ] === undefined) {
+        setTimeout(() => startListening(), 400)
+      }
+    }
+    window.speechSynthesis.speak(utterance)
+  }
+
+  const startListening = () => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    if (!SpeechRecognition) return
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop() } catch {}
+    }
+    const recognition = new SpeechRecognition()
+    recognition.continuous = false
+    recognition.interimResults = true
+    recognition.lang = "en-US"
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[event.results.length - 1][0].transcript
+      setSpokenText(transcript)
+      if (event.results[event.results.length - 1].isFinal) {
+        matchAndSubmitAnswer(transcript)
+      }
+    }
+    recognition.onerror = () => setIsListening(false)
+    recognition.onend = () => setIsListening(false)
+    recognitionRef.current = recognition
+    setIsListening(true)
+    setSpokenText("")
+    try { recognition.start() } catch {}
+  }
+
+  const stopListening = () => {
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop() } catch {}
+    }
+    setIsListening(false)
+  }
+
+  const matchAndSubmitAnswer = (transcript: string) => {
+    if (!data || answers[currentQ] !== undefined) return
+    const q = data.questions[currentQ]
+    const normalized = transcript.toLowerCase().trim()
+    stopListening()
+    if (q.question_type === "mcq" && q.options) {
+      const letterMatch = normalized.match(/\b([a-d])\b/)
+      if (letterMatch) {
+        handleAnswer(letterMatch[1].toUpperCase())
+        return
+      }
+      const bestMatch = Object.entries(q.options).find(([_, val]) =>
+        normalized.includes((val as string).toLowerCase().slice(0, 8))
+      )
+      if (bestMatch) {
+        handleAnswer(bestMatch[0])
+        return
+      }
+    }
+    if (q.question_type === "true_false") {
+      if (normalized.includes("true")) { handleAnswer("true"); return }
+      if (normalized.includes("false")) { handleAnswer("false"); return }
+    }
+    if (q.question_type === "fill_blank") {
+      handleAnswer(transcript.trim())
+    }
+  }
 
   useEffect(() => {
     if (timeLeft !== 0 || !data || answers[currentQ] !== undefined) return
@@ -310,6 +422,25 @@ export default function QuizDetail() {
                 {timeLeft}
               </span>
             </div>
+            {voiceSupported && (
+              <div className="flex items-center gap-1 ml-1">
+                <button
+                  onClick={() => { setVoiceMode(!voiceMode); if (voiceMode) { window.speechSynthesis?.cancel(); stopListening(); setIsSpeaking(false); setIsListening(false); setSpokenText("") } }}
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${voiceMode ? "bg-purple-500/15 text-purple-400" : "bg-white/[0.04] text-gray-500 hover:text-gray-300"}`}
+                >
+                  {voiceMode ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                </button>
+                {voiceMode && !showResult && (
+                  <button
+                    onClick={isListening ? stopListening : startListening}
+                    disabled={answers[currentQ] !== undefined}
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${isListening ? "bg-red-500/15 text-red-400 animate-pulse" : answers[currentQ] !== undefined ? "bg-white/[0.04] text-gray-600 cursor-default" : "bg-white/[0.04] text-gray-400 hover:text-cyan-400 hover:bg-cyan-500/10"}`}
+                  >
+                    <Mic className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -370,6 +501,24 @@ export default function QuizDetail() {
             <span className="text-xs text-gray-500">Question {currentQ + 1}</span>
           </div>
           <h2 className="text-xl font-medium mb-6 leading-relaxed">{q.question_text}</h2>
+
+          {voiceMode && isSpeaking && (
+            <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-lg bg-purple-500/8 border border-purple-500/15">
+              <div className="flex gap-0.5">
+                {[1,2,3].map(i => (
+                  <div key={i} className="w-1 bg-purple-400 rounded-full animate-pulse" style={{ height: `${8 + i * 4}px`, animationDelay: `${i * 0.15}s` }} />
+                ))}
+              </div>
+              <span className="text-xs text-purple-300">Speaking...</span>
+            </div>
+          )}
+
+          {voiceMode && isListening && (
+            <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-lg bg-cyan-500/8 border border-cyan-500/15">
+              <Mic className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+              <span className="text-xs text-cyan-300">{spokenText || "Listening..."}</span>
+            </div>
+          )}
 
           <div className="space-y-3">
             {q.question_type === "true_false" && q.options ? (
