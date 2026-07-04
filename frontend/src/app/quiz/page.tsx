@@ -844,6 +844,25 @@ export default function QuizPage() {
                       </button>
                     ))}
                   </div>
+
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2.5 mt-5">
+                    <Volume2 className="w-4 h-4 text-purple-400" />
+                    Voice Mode
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setVoiceMode(!voiceMode)}
+                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg border text-sm font-medium transition-all w-full ${
+                      voiceMode
+                        ? "border-purple-500/30 bg-purple-500/8 text-purple-400"
+                        : "border-transparent text-gray-500 hover:bg-white/[0.03] hover:text-gray-300"
+                    }`}
+                  >
+                    <div className={`w-9 h-5 rounded-full transition-all relative ${voiceMode ? "bg-purple-500/30" : "bg-white/10"}`}>
+                      <div className={`absolute top-0.5 w-4 h-4 rounded-full transition-all ${voiceMode ? "left-[18px] bg-purple-400" : "left-0.5 bg-gray-500"}`} />
+                    </div>
+                    {voiceMode ? "Enabled" : "Disabled"}
+                  </button>
                 </div>
               </div>
             </div>

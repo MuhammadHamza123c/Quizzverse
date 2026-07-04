@@ -84,9 +84,9 @@ export const api = {
       }),
   },
   rooms: {
-    create: (data: { topic: string; num_questions: number; difficulty: string; time_per_question: number; video_enabled?: boolean }) =>
+    create: (data: { topic: string; num_questions: number; difficulty: string; time_per_question: number; video_enabled?: boolean; voice_mode?: boolean }) =>
       request("/api/rooms/create", { method: "POST", body: JSON.stringify(data) }),
-    createFromDocument: (data: { document_id: string; room_name: string; num_questions: number; difficulty: string; time_per_question: number; video_enabled?: boolean }) =>
+    createFromDocument: (data: { document_id: string; room_name: string; num_questions: number; difficulty: string; time_per_question: number; video_enabled?: boolean; voice_mode?: boolean }) =>
       request("/api/rooms/create-from-document", { method: "POST", body: JSON.stringify(data) }),
     join: (roomCode: string, guestName?: string) =>
       request("/api/rooms/join", {

@@ -15,6 +15,7 @@ class CreateRoomRequest(BaseModel):
     difficulty: str = "medium"
     time_per_question: int = 30
     video_enabled: bool = False
+    voice_mode: bool = False
 
 class CreateDocumentRoomRequest(BaseModel):
     document_id: str
@@ -23,6 +24,7 @@ class CreateDocumentRoomRequest(BaseModel):
     difficulty: str = "medium"
     time_per_question: int = 30
     video_enabled: bool = False
+    voice_mode: bool = False
 
 class JoinRoomRequest(BaseModel):
     room_code: str
@@ -91,7 +93,7 @@ async def create_room(req: CreateRoomRequest, user=Depends(get_current_user)):
         "room_code": room_code,
         "quiz_id": quiz_id,
         "host_id": user.id,
-        "settings": {"time_per_question": req.time_per_question, "show_explanations": True, "video_enabled": req.video_enabled},
+        "settings": {"time_per_question": req.time_per_question, "show_explanations": True, "video_enabled": req.video_enabled, "voice_mode": req.voice_mode},
     }
     supabase.table("rooms").insert(room_payload).execute()
     room = supabase.table("rooms").select("*").eq("room_code", room_code).single().execute()
@@ -166,7 +168,7 @@ async def create_room_from_document(req: CreateDocumentRoomRequest, user=Depends
         "room_code": room_code,
         "quiz_id": quiz_id,
         "host_id": user.id,
-        "settings": {"time_per_question": req.time_per_question, "show_explanations": True, "video_enabled": req.video_enabled},
+        "settings": {"time_per_question": req.time_per_question, "show_explanations": True, "video_enabled": req.video_enabled, "voice_mode": req.voice_mode},
     }
     supabase.table("rooms").insert(room_payload).execute()
     room = supabase.table("rooms").select("*").eq("room_code", room_code).single().execute()

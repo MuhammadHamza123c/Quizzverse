@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { api } from "@/lib/api"
 import { supabase } from "@/lib/supabase"
-import { Brain, Sparkles, Loader2, Clock, Atom, Calculator, FlaskConical, Landmark, Microscope, Globe, ScrollText, Lightbulb, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, HeartPulse, Users, Copy, Check, ArrowLeft, Wrench, Stethoscope, PawPrint, Languages, BookOpen, Bot, Briefcase, Video, Share2, ChefHat, Rocket, Shirt, Gamepad2, TreePine, Clapperboard } from "lucide-react"
+import { Brain, Sparkles, Loader2, Clock, Atom, Calculator, FlaskConical, Landmark, Microscope, Globe, ScrollText, Lightbulb, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, HeartPulse, Users, Copy, Check, ArrowLeft, Wrench, Stethoscope, PawPrint, Languages, BookOpen, Bot, Briefcase, Video, Share2, ChefHat, Rocket, Shirt, Gamepad2, TreePine, Clapperboard, Volume2 } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 
 const TOPICS = [
@@ -58,6 +58,7 @@ export default function CreateRoomPage() {
   const [difficulty, setDifficulty] = useState("medium")
   const [timePerQuestion, setTimePerQuestion] = useState(30)
   const [videoEnabled, setVideoEnabled] = useState(false)
+  const [voiceMode, setVoiceMode] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [createdCode, setCreatedCode] = useState<string | null>(null)
@@ -160,6 +161,7 @@ export default function CreateRoomPage() {
           difficulty,
           time_per_question: timePerQuestion,
           video_enabled: videoEnabled,
+          voice_mode: voiceMode,
         })
         setCreatedCode(result.room_code)
       } else {
@@ -169,6 +171,7 @@ export default function CreateRoomPage() {
           difficulty,
           time_per_question: timePerQuestion,
           video_enabled: videoEnabled,
+          voice_mode: voiceMode,
         })
         setCreatedCode(result.room_code)
       }
@@ -494,7 +497,28 @@ export default function CreateRoomPage() {
                   </div>
                 </div>
 
-                <div className="border-t border-white/[0.06] pt-5">
+                <div className="border-t border-white/[0.06] pt-5 space-y-4">
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <div className="flex items-center gap-2">
+                      <div className="w-5 h-5 rounded-md bg-purple-500/10 flex items-center justify-center">
+                        <Volume2 className="w-3.5 h-3.5 text-purple-400" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-400">Voice quiz mode</span>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={voiceMode}
+                      onClick={() => setVoiceMode(!voiceMode)}
+                      className={`relative w-11 h-6 rounded-full transition-colors ${
+                        voiceMode ? "bg-purple-500" : "bg-white/[0.08]"
+                      }`}
+                    >
+                      <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
+                        voiceMode ? "translate-x-5" : "translate-x-0"
+                      }`} />
+                    </button>
+                  </label>
                   <label className="flex items-center justify-between cursor-pointer">
                     <div className="flex items-center gap-2">
                       <div className="w-5 h-5 rounded-md bg-purple-500/10 flex items-center justify-center">
@@ -547,6 +571,10 @@ export default function CreateRoomPage() {
                   <div className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm">
                     <div className="text-gray-400 mb-1">Video</div>
                     <div className={`font-semibold ${videoEnabled ? "text-purple-400" : "text-gray-500"}`}>{videoEnabled ? "Enabled" : "Off"}</div>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm">
+                    <div className="text-gray-400 mb-1">Voice Mode</div>
+                    <div className={`font-semibold ${voiceMode ? "text-purple-400" : "text-gray-500"}`}>{voiceMode ? "Enabled" : "Off"}</div>
                   </div>
                 </div>
               </div>

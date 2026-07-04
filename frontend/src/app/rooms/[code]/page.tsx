@@ -83,6 +83,7 @@ function RoomContent() {
         setParticipants(roomData.participants || [])
         setHostId(roomData.room.host_id)
         setGameState(roomData.room.status === "active" ? "playing" : roomData.room.status === "ended" ? "ended" : "waiting")
+        if (roomData.room.settings?.voice_mode) setVoiceMode(true)
       } catch {}
       setLoading(false)
     })
