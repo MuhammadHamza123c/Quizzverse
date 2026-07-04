@@ -480,9 +480,6 @@ function RoomContent() {
     utterance.onstart = () => setIsSpeaking(true)
     utterance.onend = () => {
       setIsSpeaking(false)
-      if (voiceMode && q.question_type !== "fill_blank" && !selectedAnswer && !answerResult) {
-        setTimeout(() => startListening(), 400)
-      }
     }
     window.speechSynthesis.speak(utterance)
   }

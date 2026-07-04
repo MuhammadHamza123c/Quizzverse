@@ -113,9 +113,6 @@ export default function QuizDetail() {
     utterance.onstart = () => setIsSpeaking(true)
     utterance.onend = () => {
       setIsSpeaking(false)
-      if (voiceMode && q.question_type !== "fill_blank" && answers[currentQ] === undefined) {
-        setTimeout(() => startListening(), 400)
-      }
     }
     window.speechSynthesis.speak(utterance)
   }
