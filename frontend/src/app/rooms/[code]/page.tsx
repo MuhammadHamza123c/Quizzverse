@@ -789,7 +789,7 @@ function RoomContent() {
                   {timeLeft}
                 </span>
               </div>
-              {voiceSupported && (
+              {room?.settings?.voice_mode && voiceSupported && (
                 <div className="flex items-center gap-1 ml-1">
                   <button
                     onClick={() => { setVoiceMode(!voiceMode); if (voiceMode) { window.speechSynthesis?.cancel(); stopListening(); setIsSpeaking(false); setIsListening(false); setSpokenText("") } }}
