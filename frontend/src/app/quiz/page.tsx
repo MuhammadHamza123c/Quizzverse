@@ -6,7 +6,7 @@ import Link from "next/link"
 import { api } from "@/lib/api"
 import BadgePopup from "@/components/BadgePopup"
 import { supabase } from "@/lib/supabase"
-import { Brain, Sparkles, Loader2, AlertCircle, ArrowLeft, CheckCircle2, Zap, Clock, Target, Lightbulb, Atom, Globe, Microscope, ScrollText, Calculator, FlaskConical, Landmark, SkipForward, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, Briefcase, BookOpen, HeartPulse, X, Wrench, Stethoscope, PawPrint, Languages, Bot, Download } from "lucide-react"
+import { Brain, Sparkles, Loader2, AlertCircle, ArrowLeft, CheckCircle2, Zap, Clock, Target, Lightbulb, Atom, Globe, Microscope, ScrollText, Calculator, FlaskConical, Landmark, SkipForward, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, Briefcase, BookOpen, HeartPulse, X, Wrench, Stethoscope, PawPrint, Languages, Bot, Download, ChefHat, Rocket, Shirt, Gamepad2, TreePine } from "lucide-react"
 
 export default function QuizPage() {
   const [topic, setTopic] = useState("")
@@ -532,7 +532,7 @@ export default function QuizPage() {
           {/* Quick Topics */}
           <div>
             <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 block">Quick Topics</label>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">
               {[
                 { label: "Science", icon: Atom, gradient: "from-cyan-500/10 to-blue-600/5", border: "hover:border-cyan-500/25", text: "text-cyan-400", bg: "bg-cyan-500/10" },
                 { label: "Math", icon: Calculator, gradient: "from-purple-500/10 to-purple-600/5", border: "hover:border-purple-500/25", text: "text-purple-400", bg: "bg-purple-500/10" },
@@ -558,6 +558,11 @@ export default function QuizPage() {
                 { label: "Languages", icon: Languages, gradient: "from-teal-500/10 to-blue-600/5", border: "hover:border-teal-500/25", text: "text-teal-400", bg: "bg-teal-500/10" },
                 { label: "Mythology", icon: BookOpen, gradient: "from-violet-500/10 to-pink-600/5", border: "hover:border-violet-500/25", text: "text-violet-400", bg: "bg-violet-500/10" },
                 { label: "Robotics", icon: Bot, gradient: "from-sky-500/10 to-indigo-600/5", border: "hover:border-sky-500/25", text: "text-sky-400", bg: "bg-sky-500/10" },
+                { label: "Cooking", icon: ChefHat, gradient: "from-orange-500/10 to-red-600/5", border: "hover:border-orange-500/25", text: "text-orange-400", bg: "bg-orange-500/10" },
+                { label: "Space", icon: Rocket, gradient: "from-indigo-500/10 to-purple-600/5", border: "hover:border-indigo-500/25", text: "text-indigo-400", bg: "bg-indigo-500/10" },
+                { label: "Fashion", icon: Shirt, gradient: "from-pink-500/10 to-fuchsia-600/5", border: "hover:border-pink-500/25", text: "text-pink-400", bg: "bg-pink-500/10" },
+                { label: "Gaming", icon: Gamepad2, gradient: "from-violet-500/10 to-blue-600/5", border: "hover:border-violet-500/25", text: "text-violet-400", bg: "bg-violet-500/10" },
+                { label: "Environment", icon: TreePine, gradient: "from-green-500/10 to-teal-600/5", border: "hover:border-green-500/25", text: "text-green-400", bg: "bg-green-500/10" },
               ].map((item) => (
                 <button
                   key={item.label}

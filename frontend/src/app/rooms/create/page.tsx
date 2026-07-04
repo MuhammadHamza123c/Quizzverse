@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { api } from "@/lib/api"
 import { supabase } from "@/lib/supabase"
-import { Brain, Sparkles, Loader2, Clock, Atom, Calculator, FlaskConical, Landmark, Microscope, Globe, ScrollText, Lightbulb, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, HeartPulse, Users, Copy, Check, ArrowLeft, Wrench, Stethoscope, PawPrint, Languages, BookOpen, Bot, Briefcase, Video, Share2 } from "lucide-react"
+import { Brain, Sparkles, Loader2, Clock, Atom, Calculator, FlaskConical, Landmark, Microscope, Globe, ScrollText, Lightbulb, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, HeartPulse, Users, Copy, Check, ArrowLeft, Wrench, Stethoscope, PawPrint, Languages, BookOpen, Bot, Briefcase, Video, Share2, ChefHat, Rocket, Shirt, Gamepad2, TreePine } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 
 const TOPICS = [
@@ -33,6 +33,11 @@ const TOPICS = [
   { label: "Languages", icon: Languages, gradient: "from-teal-500/10 to-blue-600/5", border: "hover:border-teal-500/25", text: "text-teal-400", bg: "bg-teal-500/10" },
   { label: "Mythology", icon: BookOpen, gradient: "from-violet-500/10 to-pink-600/5", border: "hover:border-violet-500/25", text: "text-violet-400", bg: "bg-violet-500/10" },
   { label: "Robotics", icon: Bot, gradient: "from-sky-500/10 to-indigo-600/5", border: "hover:border-sky-500/25", text: "text-sky-400", bg: "bg-sky-500/10" },
+  { label: "Cooking", icon: ChefHat, gradient: "from-orange-500/10 to-red-600/5", border: "hover:border-orange-500/25", text: "text-orange-400", bg: "bg-orange-500/10" },
+  { label: "Space", icon: Rocket, gradient: "from-indigo-500/10 to-purple-600/5", border: "hover:border-indigo-500/25", text: "text-indigo-400", bg: "bg-indigo-500/10" },
+  { label: "Fashion", icon: Shirt, gradient: "from-pink-500/10 to-fuchsia-600/5", border: "hover:border-pink-500/25", text: "text-pink-400", bg: "bg-pink-500/10" },
+  { label: "Gaming", icon: Gamepad2, gradient: "from-violet-500/10 to-blue-600/5", border: "hover:border-violet-500/25", text: "text-violet-400", bg: "bg-violet-500/10" },
+  { label: "Environment", icon: TreePine, gradient: "from-green-500/10 to-teal-600/5", border: "hover:border-green-500/25", text: "text-green-400", bg: "bg-green-500/10" },
 ]
 
 export default function CreateRoomPage() {
@@ -344,7 +349,7 @@ export default function CreateRoomPage() {
               {mode === "topic" && (
                 <div className="space-y-4">
                   <p className="text-sm text-gray-400">Select a topic below to create your room around it.</p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3">
                     {TOPICS.map((item) => (
                       <button key={item.label} type="button" onClick={() => setSelectedTopic(item.label)}
                         className={`group rounded-2xl p-4 border text-left transition ${selectedTopic === item.label ? `border-purple-500/50 bg-purple-500/5` : "border-white/10 bg-white/[0.02] hover:border-white/20"}`}>
