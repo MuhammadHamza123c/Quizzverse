@@ -11,6 +11,7 @@ export default function QuizDetail() {
   const { id } = useParams()
   const searchParams = useSearchParams()
   const paramTimer = parseInt(searchParams.get("timer") || "30", 10)
+  const voiceEnabled = searchParams.get("voice") === "1"
   const [data, setData] = useState<any>(null)
   const [currentQ, setCurrentQ] = useState(0)
   const [answers, setAnswers] = useState<Record<number, string>>({})
@@ -424,7 +425,7 @@ export default function QuizDetail() {
                 {timeLeft}
               </span>
             </div>
-            {voiceSupported && (
+            {voiceEnabled && voiceSupported && (
               <div className="flex items-center gap-1 ml-1">
                 <button
                   onClick={() => { setVoiceMode(!voiceMode); if (voiceMode) { window.speechSynthesis?.cancel(); stopListening(); setIsSpeaking(false); setIsListening(false); setSpokenText("") } }}
