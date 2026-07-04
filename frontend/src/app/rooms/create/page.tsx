@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { api } from "@/lib/api"
 import { supabase } from "@/lib/supabase"
-import { Brain, Sparkles, Loader2, Clock, Atom, Calculator, FlaskConical, Landmark, Microscope, Globe, ScrollText, Lightbulb, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, HeartPulse, Users, Copy, Check, ArrowLeft, Wrench, Stethoscope, PawPrint, Languages, BookOpen, Bot, Briefcase, Video, Share2, ChefHat, Rocket, Shirt, Gamepad2, TreePine } from "lucide-react"
+import { Brain, Sparkles, Loader2, Clock, Atom, Calculator, FlaskConical, Landmark, Microscope, Globe, ScrollText, Lightbulb, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, HeartPulse, Users, Copy, Check, ArrowLeft, Wrench, Stethoscope, PawPrint, Languages, BookOpen, Bot, Briefcase, Video, Share2, ChefHat, Rocket, Shirt, Gamepad2, TreePine, Clapperboard } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 
 const TOPICS = [
@@ -38,6 +38,7 @@ const TOPICS = [
   { label: "Fashion", icon: Shirt, gradient: "from-pink-500/10 to-fuchsia-600/5", border: "hover:border-pink-500/25", text: "text-pink-400", bg: "bg-pink-500/10" },
   { label: "Gaming", icon: Gamepad2, gradient: "from-violet-500/10 to-blue-600/5", border: "hover:border-violet-500/25", text: "text-violet-400", bg: "bg-violet-500/10" },
   { label: "Environment", icon: TreePine, gradient: "from-green-500/10 to-teal-600/5", border: "hover:border-green-500/25", text: "text-green-400", bg: "bg-green-500/10" },
+  { label: "Movies", icon: Clapperboard, gradient: "from-yellow-500/10 to-orange-600/5", border: "hover:border-yellow-500/25", text: "text-yellow-400", bg: "bg-yellow-500/10" },
 ]
 
 export default function CreateRoomPage() {

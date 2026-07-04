@@ -6,7 +6,7 @@ import Link from "next/link"
 import { api } from "@/lib/api"
 import BadgePopup from "@/components/BadgePopup"
 import { supabase } from "@/lib/supabase"
-import { Brain, Sparkles, Loader2, AlertCircle, ArrowLeft, CheckCircle2, Zap, Clock, Target, Lightbulb, Atom, Globe, Microscope, ScrollText, Calculator, FlaskConical, Landmark, SkipForward, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, Briefcase, BookOpen, HeartPulse, X, Wrench, Stethoscope, PawPrint, Languages, Bot, Download, ChefHat, Rocket, Shirt, Gamepad2, TreePine } from "lucide-react"
+import { Brain, Sparkles, Loader2, AlertCircle, ArrowLeft, CheckCircle2, Zap, Clock, Target, Lightbulb, Atom, Globe, Microscope, ScrollText, Calculator, FlaskConical, Landmark, SkipForward, Dna, Telescope, Palette, Music, Dumbbell, Leaf, Cpu, Briefcase, BookOpen, HeartPulse, X, Wrench, Stethoscope, PawPrint, Languages, Bot, Download, ChefHat, Rocket, Shirt, Gamepad2, TreePine, Clapperboard } from "lucide-react"
 
 export default function QuizPage() {
   const [topic, setTopic] = useState("")
@@ -563,6 +563,7 @@ export default function QuizPage() {
                 { label: "Fashion", icon: Shirt, gradient: "from-pink-500/10 to-fuchsia-600/5", border: "hover:border-pink-500/25", text: "text-pink-400", bg: "bg-pink-500/10" },
                 { label: "Gaming", icon: Gamepad2, gradient: "from-violet-500/10 to-blue-600/5", border: "hover:border-violet-500/25", text: "text-violet-400", bg: "bg-violet-500/10" },
                 { label: "Environment", icon: TreePine, gradient: "from-green-500/10 to-teal-600/5", border: "hover:border-green-500/25", text: "text-green-400", bg: "bg-green-500/10" },
+                { label: "Movies", icon: Clapperboard, gradient: "from-yellow-500/10 to-orange-600/5", border: "hover:border-yellow-500/25", text: "text-yellow-400", bg: "bg-yellow-500/10" },
               ].map((item) => (
                 <button
                   key={item.label}
