@@ -30,7 +30,7 @@
 ## Features
 
 ### 🤖 AI-Powered Quiz Generation
-- Generate quizzes on **23+ topics** with one click (Science, Math, History, Programming, Mythology, Robotics, etc.)
+- Generate quizzes on **31 topics** with one click (Science, Math, History, Programming, Mythology, Robotics, Cooking, Space, Fashion, Gaming, Environment, Movies, etc.)
 - Upload **PDF, DOCX, or TXT files** — AI reads and creates questions from your content
 - Custom topic input for anything not in the list
 - Three question types: **Multiple Choice**, **True/False**, **Fill-in-the-Blank**
@@ -51,6 +51,18 @@
 - Upload **audio** (transcribed via Whisper), images, or documents
 - 4 quick suggestion chips: Explain, Practice, Summarize, Tips
 - Markdown rendering for rich responses
+
+### 🔊 Voice Quiz Mode
+- **Text-to-Speech** — questions and options read aloud via Web Speech API
+- **Speech-to-Text** — speak your answers instead of clicking
+  - MCQ: say "A", "B", "C", or "D" (or speak the option text)
+  - True/False: say "True" or "False"
+  - Fill-in-the-Blank: speak your answer naturally
+- **Live transcript** — see what you're saying in real-time while listening
+- **Speaking indicator** — animated bars show when question is being read
+- Toggle voice mode on/off per quiz session
+- Works in solo quizzes, saved quizzes, and multiplayer rooms
+- Click mic to listen (no auto-listening) — full control over when it listens
 
 ### 📚 Wrong Answer Review Bank
 - Every wrong answer automatically becomes a **flashcard**
@@ -121,6 +133,7 @@
 | **QR Codes** | [qrcode.react](https://github.com/zpao/qrcode.react) |
 | **Markdown** | [react-markdown](https://github.com/remarkjs/react-markdown) + rehype-raw + remark-gfm |
 | **Video** | [LiveKit](https://livekit.io/) (`@livekit/components-react`, `livekit-client`) |
+| **Voice** | [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) (SpeechSynthesis + SpeechRecognition) |
 
 ### Backend
 
