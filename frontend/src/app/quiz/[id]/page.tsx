@@ -104,12 +104,8 @@ export default function QuizDetail() {
     if (typeof window === "undefined" || !window.speechSynthesis) return
     window.speechSynthesis.cancel()
     let text = q.question_text.replace(/[_#*`~]/g, " ").replace(/\s+/g, " ").trim()
-    if (q.options && Object.keys(q.options).length > 0) {
-      if (q.question_type === "true_false") {
-        text += ". Options: " + Object.values(q.options).join(" or ")
-      } else {
-        text += ". Options: " + Object.entries(q.options).map(([k, v]) => `${k}, ${v}`).join(". ")
-      }
+    if (q.options && Object.keys(q.options).length > 0 && q.question_type !== "true_false") {
+      text += ". Options: " + Object.entries(q.options).map(([k, v]) => `${k}, ${v}`).join(". ")
     }
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.rate = 0.9
