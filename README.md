@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./frontend/logo.png" alt="QuizzVerse Logo" width="120" />
   <h1>QuizzVerse</h1>
-  <p><strong>AI-Powered Quiz Platform — Learn, Compete, Master</strong></p>
+  <p><strong>AI-Powered Quiz Platform — Learn, Compete, Master it</strong></p>
 
   <p>
     <img src="https://img.shields.io/badge/Next.js-16.2.9-black?style=flat-square&logo=next.js" alt="Next.js 16" />
