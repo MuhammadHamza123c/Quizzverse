@@ -34,7 +34,7 @@
 - Upload **PDF, DOCX, or TXT files** — AI reads and creates questions from your content
 - Custom topic input for anything not in the list
 - Three question types: **Multiple Choice**, **True/False**, **Fill-in-the-Blank**
-- Configurable difficulty (Easy / Medium / Hard), question count, and timer
+- Configurable difficulty (Easy / Medium / Hard), question count, and timer.
 
 ### 🎮 Real-Time Multiplayer Rooms
 - Create or join rooms with a **6-character code**
