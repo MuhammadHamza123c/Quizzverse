@@ -22,6 +22,7 @@ function RoomContent() {
   const [loading, setLoading] = useState(true)
   const [gameState, setGameState] = useState<"waiting" | "playing" | "ended">("waiting")
   const [currentQ, setCurrentQ] = useState<any>(null)
+  const [playerDone, setPlayerDone] = useState(false)
   const [qNumber, setQNumber] = useState(0)
   const [totalQ, setTotalQ] = useState(0)
   const [timeLeft, setTimeLeft] = useState(30)
@@ -112,6 +113,8 @@ function RoomContent() {
       if (pendingStartRef.current) {
         pendingStartRef.current = false
         try { ws.current?.send(JSON.stringify({ type: "start_quiz" })) } catch {}
+      } else if (room?.status === "active") {
+        try { ws.current?.send(JSON.stringify({ type: "next_question" })) } catch {}
       }
     }
 
@@ -152,6 +155,7 @@ function RoomContent() {
             setPrevQuestions(prevQuestionsRef.current)
           }
         }
+        setPlayerDone(false)
         setCurrentQ(msg.question)
         setQNumber(msg.question_number)
         setTotalQ(msg.total_questions)
@@ -192,6 +196,7 @@ function RoomContent() {
         if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ type: "next_question" }))
       } else if (msg.type === "player_done") {
         setCurrentQ(null)
+        setPlayerDone(true)
       } else if (msg.type === "video_toggle") {
         setVideoEnabled(msg.enabled)
         videoEnabledRef.current = msg.enabled
@@ -1036,8 +1041,8 @@ function RoomContent() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="spinner mx-auto" />
-          <h2 className="text-xl font-bold">You're Done!</h2>
-          <p className="text-gray-500">Waiting for other players to finish...</p>
+          <h2 className="text-xl font-bold">{playerDone ? "You're Done!" : "Loading question..."}</h2>
+          <p className="text-gray-500">{playerDone ? "Waiting for other players to finish..." : "Get ready"}</p>
           {prevQuestions.length > 0 && (
             <button onClick={() => { setReviewMode(true); setReviewIndex(0) }} className="btn-ghost flex items-center gap-2 mx-auto">
               <Brain className="w-4 h-4" /> Review Answers

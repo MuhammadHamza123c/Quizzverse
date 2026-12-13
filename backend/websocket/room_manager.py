@@ -239,7 +239,11 @@ class RoomManager:
             if not self.room_questions.get(room_id) or len(self.room_questions[room_id]) < len(room_qs.data):
                 all_qs = []
                 for rq in room_qs.data:
-                    q = supabase.table("questions").select("*").eq("id", rq["question_id"]).single().execute()
+                    try:
+                        q = supabase.table("questions").select("*").eq("id", rq["question_id"]).single().execute()
+                    except Exception as e:
+                        print(f"[next_question] could not load question {rq['question_id']}: {e}")
+                        continue
                     if q.data:
                         all_qs.append({
                             "id": q.data["id"],
@@ -252,6 +256,10 @@ class RoomManager:
                             "time_limit": rq["time_limit_seconds"],
                         })
                 self.room_questions[room_id] = all_qs
+
+            if not self.room_questions[room_id]:
+                await self.send_to(user_id, room_id, {"type": "error", "message": "Could not load the quiz questions. Recreate the room and try again."})
+                return
 
             pending_msg = self.player_pending.get(room_id, {}).get(user_id)
             if pending_msg:

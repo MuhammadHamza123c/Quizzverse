@@ -52,7 +52,14 @@ async def websocket_endpoint(
         while True:
             data = await websocket.receive_text()
             message = json.loads(data)
-            await room_manager.handle_message(room_id, ws_id, message)
+            try:
+                await room_manager.handle_message(room_id, ws_id, message)
+            except Exception as e:
+                # One bad message must not drop the whole connection.
+                import traceback
+                traceback.print_exc()
+                print(f"[WS] message error: {e}")
+                await room_manager.send_to(ws_id, room_id, {"type": "error", "message": "Server error, please try again"})
     except WebSocketDisconnect:
         room_manager.disconnect(room_id, ws_id)
     except Exception as e:
