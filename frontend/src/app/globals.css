@@ -242,6 +242,14 @@ h1, h2, h3 {
   outline: none;
 }
 
+/* Input with a leading icon. Defined here (not as a Tailwind utility) because
+   .input-field is unlayered and would otherwise override pl-12 / h-14. */
+.input-field-icon {
+  padding-left: 3rem;
+  min-height: 3.5rem;
+  font-size: 1rem;
+}
+
 .input-field::placeholder {
   color: #6a6a8e;
 }

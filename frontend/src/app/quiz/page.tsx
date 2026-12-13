@@ -785,7 +785,7 @@ export default function QuizPage() {
                   type="text"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="input-field h-14 pl-12 text-base"
+                  className="input-field input-field-icon"
                   placeholder="e.g. Pakistan History, Python, World War II..."
                   required
                 />
