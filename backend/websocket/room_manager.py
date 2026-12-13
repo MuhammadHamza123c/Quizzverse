@@ -16,6 +16,8 @@ class RoomManager:
         self.room_total_questions: Dict[str, int] = {}
         self.player_questions: Dict[str, Dict[str, int]] = {}
         self.player_current_questions: Dict[str, Dict[str, str]] = {}
+        # Question message sent to a player that they have not answered or skipped yet.
+        self.player_pending: Dict[str, Dict[str, dict]] = {}
         self.players_done: Dict[str, set] = {}
 
     async def connect(self, room_id: str, user_id: str, websocket: WebSocket, url_guest_name: str = ""):
@@ -124,6 +126,7 @@ class RoomManager:
             if expected_qid and question_id != expected_qid:
                 return
 
+            self.player_pending.get(room_id, {}).pop(user_id, None)
             self.players_answered.setdefault(room_id, set()).add(user_id)
 
             question = supabase.table("questions").select("*").eq("id", question_id).single().execute()
@@ -205,6 +208,7 @@ class RoomManager:
             if expected_qid and question_id != expected_qid:
                 return
 
+            self.player_pending.get(room_id, {}).pop(user_id, None)
             self.players_answered.setdefault(room_id, set()).add(user_id)
 
             question = supabase.table("questions").select("*").eq("id", question_id).single().execute()
@@ -249,6 +253,11 @@ class RoomManager:
                         })
                 self.room_questions[room_id] = all_qs
 
+            pending_msg = self.player_pending.get(room_id, {}).get(user_id)
+            if pending_msg:
+                await self.send_to(user_id, room_id, pending_msg)
+                return
+
             player_idx = self.player_questions.get(room_id, {}).get(user_id, 0)
 
             if player_idx >= len(self.room_questions[room_id]):
@@ -261,7 +270,7 @@ class RoomManager:
             self.player_current_questions.setdefault(room_id, {})[user_id] = q_data["id"]
             self.player_questions.setdefault(room_id, {})[user_id] = player_idx + 1
 
-            await self.send_to(user_id, room_id, {
+            new_question_msg = {
                 "type": "new_question",
                 "question": {
                     "id": q_data["id"],
@@ -273,7 +282,9 @@ class RoomManager:
                 },
                 "question_number": player_idx + 1,
                 "total_questions": len(self.room_questions[room_id]),
-            })
+            }
+            self.player_pending.setdefault(room_id, {})[user_id] = new_question_msg
+            await self.send_to(user_id, room_id, new_question_msg)
 
         elif msg_type == "start_quiz":
             try:
