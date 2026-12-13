@@ -35,47 +35,63 @@ function JoinRoomContent() {
   }
 
   return (
-    <div className="min-h-screen py-24 px-4 flex items-center justify-center">
-      <div className="max-w-md w-full">
-        <div className="flex items-center gap-3 mb-8">
-          <button onClick={() => router.push("/")} className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/5 flex items-center justify-center text-gray-400 hover:text-white transition-all">
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div>
-            <h1 className="text-2xl font-bold">Join Room</h1>
-            <p className="text-sm text-gray-500">Enter the room code shared by your friend</p>
-          </div>
-        </div>
+    <div className="relative min-h-screen overflow-hidden px-4 pt-28 pb-24">
+      <div className="mx-auto max-w-md">
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="mb-10 inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to home
+        </button>
 
-        <form onSubmit={handleJoin} className="card p-6 space-y-5">
+        <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/25 bg-purple-500/10">
+          <Users className="h-7 w-7 text-purple-300" />
+        </div>
+        <h1 className="text-4xl font-extrabold tracking-tight">Join a room</h1>
+        <p className="mt-3 text-gray-400">Enter the 6-character code your friend shared.</p>
+
+        <form onSubmit={handleJoin} className="mt-10 space-y-6 rounded-3xl border border-white/10 bg-[#0e0e24] p-7">
           <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Room Code</label>
+            <label htmlFor="room-code" className="mb-3 block text-sm font-medium text-gray-300">Room code</label>
             <input
+              id="room-code"
               type="text"
               value={roomCode}
               onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-              className="input-field text-center text-2xl tracking-[0.3em] font-bold"
+              className="code-input"
               placeholder="XXXXXX"
               maxLength={6}
               required
+              autoComplete="off"
             />
           </div>
+
           <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Your Name (optional)</label>
+            <label htmlFor="guest-name" className="mb-3 block text-sm font-medium text-gray-300">
+              Your name <span className="text-gray-600">(optional)</span>
+            </label>
             <input
+              id="guest-name"
               type="text"
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
-              className="input-field"
-              placeholder="Enter your display name"
+              className="h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-white placeholder:text-gray-500 transition-colors focus:border-purple-400/50 focus:outline-none"
+              placeholder="How should others see you?"
             />
           </div>
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && (
+            <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</p>
+          )}
 
-          <button type="submit" disabled={loading || !roomCode.trim()} className="btn-primary w-full flex items-center justify-center gap-2 py-3">
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <LogIn className="w-4 h-4" />}
-            {loading ? "Joining..." : "Join Room"}
+          <button
+            type="submit"
+            disabled={loading || !roomCode.trim()}
+            className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-purple-500 py-3.5 font-semibold text-white transition-colors hover:bg-purple-400 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <LogIn className="h-4 w-4" />}
+            {loading ? "Joining..." : "Join room"}
           </button>
         </form>
       </div>

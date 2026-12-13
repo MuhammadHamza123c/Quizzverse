@@ -6,7 +6,7 @@ import Link from "next/link"
 import { supabase } from "@/lib/supabase"
 import { api } from "@/lib/api"
 import BadgePopup from "@/components/BadgePopup"
-import { Loader2, RotateCw, Trash2, CheckCircle2, Circle, BookOpen } from "lucide-react"
+import { Loader2, RotateCw, Trash2, CheckCircle2, BookOpen, ArrowRight } from "lucide-react"
 
 interface Flashcard {
   id: string
@@ -23,27 +23,24 @@ interface Flashcard {
   reviewed: boolean
 }
 
+type Filter = "all" | "pending" | "reviewed"
+
 export default function FlashcardsPage() {
-  console.log("[Flashcards] rendering")
   const [flashcards, setFlashcards] = useState<Flashcard[]>([])
   const [loading, setLoading] = useState(true)
   const [flipped, setFlipped] = useState<Record<string, boolean>>({})
+  const [filter, setFilter] = useState<Filter>("all")
   const [error, setError] = useState("")
   const [badgePopup, setBadgePopup] = useState<any>(null)
   const router = useRouter()
 
   useEffect(() => {
-    console.log("[Flashcards] useEffect running")
     supabase.auth.getSession().then(async ({ data }) => {
-      console.log("[Flashcards] session:", data?.session?.user?.id)
-      if (!data.session) { console.log("[Flashcards] no session, redirecting"); return router.push("/login") }
+      if (!data.session) return router.push("/login")
       try {
-        console.log("[Flashcards] calling api.flashcards.list()")
         const res = await api.flashcards.list()
-        console.log("[Flashcards] response:", res)
         setFlashcards(res.flashcards || [])
       } catch (err: any) {
-        console.error("[Flashcards] error:", err)
         setError(err.message)
       }
       setLoading(false)
@@ -58,9 +55,7 @@ export default function FlashcardsPage() {
     try {
       const res = await api.flashcards.toggleReview(id)
       const becameReviewed = res.flashcard.reviewed
-      setFlashcards((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, reviewed: becameReviewed } : c))
-      )
+      setFlashcards((prev) => prev.map((c) => (c.id === id ? { ...c, reviewed: becameReviewed } : c)))
       if (becameReviewed) {
         const reviewedCount = flashcards.filter((c) => c.id !== id && c.reviewed).length + 1
         const achRes = await api.achievements.check({ event: "flashcard_reviewed", data: { total_reviewed: reviewedCount } })
@@ -79,163 +74,179 @@ export default function FlashcardsPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-400" />
+        <Loader2 className="h-8 w-8 animate-spin text-purple-300" />
       </div>
     )
   }
 
+  const reviewedCount = flashcards.filter((c) => c.reviewed).length
+  const total = flashcards.length
+  const progress = total > 0 ? Math.round((reviewedCount / total) * 100) : 0
+  const visible = flashcards.filter((c) =>
+    filter === "all" ? true : filter === "reviewed" ? c.reviewed : !c.reviewed
+  )
+
+  const filters: { key: Filter; label: string; count: number }[] = [
+    { key: "all", label: "All", count: total },
+    { key: "pending", label: "To review", count: total - reviewedCount },
+    { key: "reviewed", label: "Reviewed", count: reviewedCount },
+  ]
+
   return (
-    <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
+    <div className="relative min-h-screen overflow-hidden px-4 pt-28 pb-24">
+      <div className="mx-auto max-w-6xl">
+        {/* Header */}
+        <header className="mb-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/20">
-                <BookOpen className="w-5 h-5 text-white" />
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight">Flashcards</h1>
-            </div>
-            <p className="text-sm text-gray-500 ml-[52px]">
-              {flashcards.length} card{flashcards.length !== 1 ? "s" : ""}
-              {flashcards.filter((c) => c.reviewed).length > 0 &&
-                ` · ${flashcards.filter((c) => c.reviewed).length} reviewed`}
+            <p className="text-sm font-medium text-purple-300">Review</p>
+            <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">Flashcards</h1>
+            <p className="mt-3 max-w-lg text-gray-400">
+              Every wrong answer becomes a card. Flip one to see the answer and the explanation.
             </p>
           </div>
-        </div>
+
+          {total > 0 && (
+            <div className="w-full rounded-2xl border border-white/10 bg-[#0e0e24] p-5 md:w-72">
+              <div className="mb-3 flex items-baseline justify-between">
+                <span className="text-sm text-gray-400">Mastery</span>
+                <span className="text-2xl font-extrabold text-white">{progress}%</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-all duration-500" style={{ width: `${progress}%` }} />
+              </div>
+              <p className="mt-3 text-xs text-gray-500">{reviewedCount} of {total} cards reviewed</p>
+            </div>
+          )}
+        </header>
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-red-500/8 border border-red-500/15 text-sm text-red-400">{error}</div>
+          <div className="mb-8 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</div>
         )}
 
-        {flashcards.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-purple-500/10 to-cyan-500/5 border border-purple-500/10 flex items-center justify-center mb-6">
-              <BookOpen className="w-10 h-10 text-purple-400" />
+        {total === 0 ? (
+          <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center">
+            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-purple-400/25 bg-purple-500/10">
+              <BookOpen className="h-7 w-7 text-purple-300" />
             </div>
-            <h2 className="text-xl font-bold tracking-tight mb-2">No Flashcards Yet</h2>
-            <p className="text-sm text-gray-500 max-w-md mb-8">
-              Flashcards are automatically created from questions you answer wrong in quizzes. Take a quiz and get some
-              wrong to see them here!
+            <h2 className="text-2xl font-bold">No flashcards yet</h2>
+            <p className="mt-3 text-gray-400">
+              Cards are created from questions you get wrong in quizzes. Take a quiz and they will appear here.
             </p>
             <Link
               href="/quiz"
-              className="px-6 py-3 rounded-xl bg-gradient-to-br from-purple-500 to-cyan-500 text-white font-medium hover:shadow-lg hover:shadow-purple-500/25 transition-all"
+              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-purple-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-purple-400"
             >
-              Take a Quiz
+              Take a quiz <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {flashcards.map((card) => (
-              <div
-                key={card.id}
-                className="group relative perspective-[1000px]"
-              >
+          <>
+            {/* Filters */}
+            <div className="mb-8 inline-flex gap-1 rounded-xl border border-white/10 bg-[#0e0e24] p-1">
+              {filters.map((f) => (
                 <button
-                  onClick={() => toggleFlip(card.id)}
-                  className="w-full text-left"
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFilter(f.key)}
+                  aria-pressed={filter === f.key}
+                  className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                    filter === f.key ? "bg-white/[0.08] text-white" : "text-gray-500 hover:text-gray-300"
+                  }`}
                 >
-                <div
-                  className={`grid transition-transform duration-500 transform-3d min-h-[180px] rounded-2xl ${flipped[card.id] ? 'rotate-y-180' : ''}`}
-                >
-                  <div
-                    className={`col-start-1 row-start-1 backface-hidden p-5 rounded-2xl border ${
-                      card.reviewed
-                        ? "border-emerald-500/15 bg-emerald-500/[0.03]"
-                        : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-purple-500/20"
-                    }`}
-                  >
-                    <div className="mb-3">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                            card.difficulty === "easy"
-                              ? "bg-emerald-500/10 text-emerald-400"
-                              : card.difficulty === "hard"
-                                ? "bg-red-500/10 text-red-400"
-                                : "bg-amber-500/10 text-amber-400"
+                  {f.label} <span className="ml-1.5 text-xs opacity-60">{f.count}</span>
+                </button>
+              ))}
+            </div>
+
+            {visible.length === 0 ? (
+              <p className="py-16 text-center text-gray-500">Nothing in this view yet.</p>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {visible.map((card) => {
+                  const isFlipped = !!flipped[card.id]
+                  return (
+                    <article key={card.id} className="flex flex-col">
+                      {/* Card (click to flip) */}
+                      <button
+                        type="button"
+                        onClick={() => toggleFlip(card.id)}
+                        aria-label={isFlipped ? "Show question" : "Show answer"}
+                        className="group relative min-h-[260px] w-full text-left perspective-[1000px]"
+                      >
+                        <div className={`relative h-full min-h-[260px] transition-transform duration-500 transform-3d ${isFlipped ? "rotate-y-180" : ""}`}>
+                          {/* Front: question */}
+                          <div className={`absolute inset-0 flex flex-col rounded-2xl border p-6 backface-hidden transition-colors ${
+                            card.reviewed ? "border-emerald-400/25 bg-[#0c1a18]" : "border-white/10 bg-[#0e0e24] group-hover:border-purple-400/30"
+                          }`}>
+                            <div className="mb-4 flex items-center gap-2">
+                              <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                                card.difficulty === "easy" ? "bg-emerald-500/15 text-emerald-300"
+                                  : card.difficulty === "hard" ? "bg-red-500/15 text-red-300"
+                                  : "bg-amber-500/15 text-amber-300"
+                              }`}>{card.difficulty}</span>
+                              {card.reviewed && (
+                                <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-300">
+                                  <CheckCircle2 className="h-3.5 w-3.5" /> Reviewed
+                                </span>
+                              )}
+                            </div>
+                            {card.quiz_title && <p className="mb-3 truncate text-xs text-gray-500">{card.quiz_title}</p>}
+                            <p className="flex-1 text-lg font-semibold leading-snug text-gray-100">{card.question_text}</p>
+                            <p className="mt-4 flex items-center gap-1.5 text-xs text-gray-500">
+                              <RotateCw className="h-3 w-3" /> Click to see the answer
+                            </p>
+                          </div>
+
+                          {/* Back: answer */}
+                          <div className={`absolute inset-0 flex flex-col rounded-2xl border p-6 backface-hidden rotate-y-180 ${
+                            card.reviewed ? "border-emerald-400/25 bg-[#0c1a18]" : "border-purple-400/25 bg-[#120f2a]"
+                          }`}>
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Correct answer</p>
+                            <p className="mt-2 text-lg font-bold text-emerald-300">
+                              {card.options?.[card.correct_answer] || card.correct_answer}
+                            </p>
+                            {card.explanation && (
+                              <>
+                                <p className="mt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Why</p>
+                                <p className="mt-2 overflow-y-auto text-sm leading-relaxed text-gray-300">{card.explanation}</p>
+                              </>
+                            )}
+                            <p className="mt-auto pt-4 flex items-center gap-1.5 text-xs text-gray-500">
+                              <RotateCw className="h-3 w-3" /> Click to flip back
+                            </p>
+                          </div>
+                        </div>
+                      </button>
+
+                      {/* Footer actions */}
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleReview(card.id)}
+                          className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                            card.reviewed
+                              ? "bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/15"
+                              : "bg-white/[0.04] text-gray-300 hover:bg-white/[0.08]"
                           }`}
                         >
-                          {card.difficulty}
-                        </span>
-                        {card.reviewed && (
-                          <span className="text-[10px] text-emerald-400 flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" /> Reviewed
-                          </span>
-                        )}
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {card.reviewed ? "Reviewed" : "Mark as reviewed"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(card.id)}
+                          aria-label="Delete flashcard"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-red-500/10 hover:text-red-300"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                       </div>
-                      {card.quiz_title && (
-                        <div className="text-[11px] text-gray-400 truncate mt-1.5">{card.quiz_title}</div>
-                      )}
-                    </div>
-
-                    <p className="text-sm text-gray-200 leading-relaxed line-clamp-4">{card.question_text}</p>
-                    {card.options && (
-                      <div className="mt-3 space-y-1">
-                        {Object.entries(card.options).map(([key, val]) => (
-                          <div
-                            key={key}
-                            className={`text-xs px-2.5 py-1.5 rounded-lg ${
-                              key === card.correct_answer
-                                ? "bg-emerald-500/8 text-emerald-300"
-                                : key === card.user_wrong_answer
-                                  ? "bg-red-500/8 text-red-300"
-                                  : "bg-white/[0.03] text-gray-500"
-                            }`}
-                          >
-                            <span className="font-medium mr-1.5">{key}.</span>
-                            {val}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div
-                    className={`col-start-1 row-start-1 backface-hidden p-5 rounded-2xl border rotate-y-180 ${
-                      card.reviewed
-                        ? "border-emerald-500/15 bg-emerald-500/[0.03]"
-                        : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-purple-500/20"
-                    }`}
-                  >
-                    <p className="text-xs text-gray-500 mb-2">Correct answer:</p>
-                    <p className="text-sm font-medium text-emerald-300 mb-3">
-                      {card.options?.[card.correct_answer] || card.correct_answer}
-                    </p>
-                    {card.explanation && (
-                      <>
-                        <p className="text-xs text-gray-500 mb-1">Explanation:</p>
-                        <p className="text-xs text-gray-400 leading-relaxed">{card.explanation}</p>
-                      </>
-                    )}
-                    <div className="mt-3 flex items-center gap-2 text-[11px] text-gray-500">
-                      <RotateCw className="w-3 h-3" /> Click to flip back
-                    </div>
-                  </div>
-                </div>
-                </button>
-
-                <div className="absolute top-2 right-2 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleReview(card.id) }}
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
-                      card.reviewed
-                        ? "bg-emerald-500/15 text-emerald-400"
-                        : "text-gray-500 hover:text-emerald-400 hover:bg-white/[0.04]"
-                    }`}
-                  >
-                    {card.reviewed ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
-                  </button>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleDelete(card.id) }}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:text-red-400 hover:bg-white/[0.04] transition-all"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
+                    </article>
+                  )
+                })}
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
       </div>
       <BadgePopup badge={badgePopup} onClose={() => setBadgePopup(null)} />
