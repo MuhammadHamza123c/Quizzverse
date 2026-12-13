@@ -76,6 +76,49 @@ export default function Home() {
               <TrendingUp className="w-4 h-4 text-cyan-400/60" /> Free to start
             </span>
           </div>
+
+          {/* Product preview — a static illustration of a quiz in progress */}
+          <div className="relative mt-16 mx-auto max-w-2xl animate-fade-in-up-delay-2" aria-hidden="true">
+            <div className="absolute -inset-6 bg-gradient-to-br from-purple-500/20 via-transparent to-cyan-500/15 blur-3xl rounded-[3rem]" />
+            <div className="relative rounded-2xl border border-white/[0.08] bg-[#0d0d24]/90 backdrop-blur-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-3 border-b border-white/[0.06] bg-white/[0.02]">
+                <div className="flex gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-400/60" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/60" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/60" />
+                </div>
+                <span className="text-xs text-gray-500">Question 4 of 10 · Biology</span>
+                <span className="text-xs font-semibold text-cyan-300">Score 30</span>
+              </div>
+              <div className="p-6 sm:p-8 text-left">
+                <div className="progress-bar mb-6">
+                  <div className="progress-bar-fill" style={{ width: "40%" }} />
+                </div>
+                <p className="text-lg sm:text-xl font-semibold text-gray-100 mb-5">
+                  Which organelle is primarily responsible for producing ATP?
+                </p>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {["Nucleus", "Mitochondrion", "Ribosome", "Golgi body"].map((opt, i) => (
+                    <div
+                      key={opt}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-sm ${
+                        i === 1
+                          ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
+                          : "border-white/[0.06] bg-white/[0.02] text-gray-400"
+                      }`}
+                    >
+                      <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold ${
+                        i === 1 ? "bg-emerald-400/20 text-emerald-200" : "bg-white/[0.05] text-gray-500"
+                      }`}>
+                        {"ABCD"[i]}
+                      </span>
+                      {opt}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -85,7 +128,7 @@ export default function Home() {
       <section className="py-16 sm:py-24 px-4 relative">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/8 border border-purple-500/15 text-purple-300 text-xs font-medium mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-400/20 text-purple-200 text-xs font-semibold tracking-wide uppercase mb-4">
               <Star className="w-3 h-3" /> Features
             </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">
@@ -140,7 +183,7 @@ export default function Home() {
               >
                 <div className={`absolute inset-0 bg-gradient-to-br ${feature.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[inherit]`} />
                 <div className="relative">
-                  <div className={`w-14 h-14 rounded-2xl ${feature.iconBg} flex items-center justify-center mb-6 border border-white/5 group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-14 h-14 rounded-2xl ${feature.iconBg} flex items-center justify-center mb-6 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] group-hover:scale-110 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]`}>
                     <feature.icon className={`w-7 h-7 ${feature.iconColor}`} />
                   </div>
                   <h3 className="text-xl font-semibold mb-3 group-hover:text-white transition-colors">{feature.title}</h3>
@@ -159,7 +202,7 @@ export default function Home() {
       <section className="py-16 sm:py-24 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/8 border border-cyan-500/15 text-cyan-300 text-xs font-medium mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-cyan-200 text-xs font-semibold tracking-wide uppercase mb-4">
               <Rocket className="w-3 h-3" /> Process
             </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">

@@ -77,7 +77,7 @@ export default function Sidebar() {
       >
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 h-16 pl-2 pr-4 border-b border-white/5 shrink-0">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-gradient-to-br from-purple-500/20 to-cyan-500/10 border border-white/5 shadow-[0_0_20px_-4px_rgba(139,92,246,0.5)]">
             <img src="/logo.png" alt="QuizzVerse" className="w-8 h-8 object-contain" />
           </div>
           <span className={`text-lg font-bold gradient-text whitespace-nowrap transition-opacity duration-300 ${
@@ -96,14 +96,17 @@ export default function Sidebar() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all whitespace-nowrap ${
+                className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 whitespace-nowrap ${
                   active
-                    ? "bg-purple-500/10 text-purple-300"
-                    : "text-gray-400 hover:text-gray-200 hover:bg-white/[0.03]"
+                    ? "bg-gradient-to-r from-purple-500/15 to-transparent text-purple-200 font-medium"
+                    : "text-gray-400 hover:text-gray-100 hover:bg-white/[0.04]"
                 }`}
                 title={!hovered && !mobileOpen ? link.label : undefined}
               >
-                <link.icon className="w-5 h-5 shrink-0" />
+                {active && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-gradient-to-b from-purple-400 to-cyan-400 shadow-[0_0_10px_rgba(167,139,250,0.7)]" />
+                )}
+                <link.icon className={`w-5 h-5 shrink-0 ${active ? "text-purple-300" : ""}`} />
                 <span className={`transition-opacity duration-200 ${mobileOpen || hovered ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
                   {link.label}
                 </span>
