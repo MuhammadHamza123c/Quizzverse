@@ -670,29 +670,52 @@ export default function QuizPage() {
   }
 
   return (
-    <div className="min-h-screen py-24 px-4 flex items-center justify-center">
-      <div className="max-w-xl w-full">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500/15 to-cyan-500/10 flex items-center justify-center mx-auto mb-5 border border-purple-500/10 shadow-lg shadow-purple-500/5">
-            <Brain className="w-8 h-8 text-purple-400" />
+    <div className="relative min-h-screen overflow-hidden px-4 pt-24 pb-24">
+      {/* Ambient background */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-purple-600/20 blur-[120px] animate-float-slow" />
+        <div className="absolute top-1/3 -right-20 h-80 w-80 rounded-full bg-cyan-500/15 blur-[120px] animate-float-delayed" />
+        <div className="absolute bottom-0 left-0 h-72 w-72 rounded-full bg-amber-500/10 blur-[120px]" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-3xl">
+        {/* Hero */}
+        <div className="mb-10 text-center animate-fade-in-up">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-purple-400/25 bg-purple-500/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-purple-200 shadow-[0_0_24px_-6px_rgba(139,92,246,0.6)]">
+            <Sparkles className="h-3.5 w-3.5" /> AI Quiz Studio
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">Generate a Quiz</h1>
-          <p className="text-gray-500 mt-2">Choose a topic and let AI create questions instantly</p>
+          <h1 className="text-4xl font-extrabold tracking-tight md:text-6xl">
+            Build a quiz in{" "}
+            <span className="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">
+              seconds
+            </span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-gray-400">
+            Pick a subject or type your own. AI writes the questions, you bring the brain.
+          </p>
         </div>
 
         <form onSubmit={handleGenerate} className="space-y-6">
           {error && (
-            <div className="flex items-center gap-3 bg-red-500/8 border border-red-500/15 rounded-xl px-4 py-3.5 text-red-400 text-sm">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3.5 text-sm text-red-300 animate-scale-in">
+              <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Quick Topics */}
-          <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 block">Quick Topics</label>
-            <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">
+          {/* Step 1: Subject */}
+          <section className="glass rounded-3xl p-5 md:p-7">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-cyan-500 text-xs font-bold text-white shadow-lg shadow-purple-500/30">1</span>
+              <h2 className="text-base font-semibold text-gray-100">Pick a subject</h2>
+              {topic && (
+                <span className="ml-auto truncate rounded-full bg-white/[0.05] px-3 py-1 text-xs text-gray-300">
+                  {topic}
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
               {[
                 { label: "Science", icon: Atom, gradient: "from-cyan-500/10 to-blue-600/5", border: "hover:border-cyan-500/25", text: "text-cyan-400", bg: "bg-cyan-500/10" },
                 { label: "Math", icon: Calculator, gradient: "from-purple-500/10 to-purple-600/5", border: "hover:border-purple-500/25", text: "text-purple-400", bg: "bg-purple-500/10" },
@@ -729,201 +752,228 @@ export default function QuizPage() {
                   key={item.label}
                   type="button"
                   onClick={() => setTopic(item.label)}
-                  className={`group relative flex flex-col items-center gap-2 p-4 rounded-xl border transition-all duration-200 ${
+                  aria-pressed={topic === item.label}
+                  className={`group relative flex flex-col items-center gap-2.5 overflow-hidden rounded-2xl border p-3.5 transition-all duration-300 hover:-translate-y-1 ${
                     topic === item.label
-                      ? `bg-gradient-to-br ${item.gradient} ${item.border.replace("hover:", "")} shadow-sm`
-                      : "bg-white/[0.02] border-white/5 hover:bg-white/[0.04] hover:border-purple-500/15"
+                      ? `bg-gradient-to-br ${item.gradient} border-white/20 shadow-[0_10px_30px_-10px_rgba(139,92,246,0.5)] ring-1 ring-white/10`
+                      : "border-white/[0.06] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.05]"
                   }`}
                 >
-                  <div className={`w-9 h-9 rounded-lg ${topic === item.label ? item.bg : "bg-white/[0.04]"} flex items-center justify-center transition-all group-hover:scale-110`}>
-                    <item.icon className={`w-4 h-4 ${topic === item.label ? item.text : "text-gray-500"}`} />
+                  <div className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${
+                    topic === item.label ? item.bg : "bg-white/[0.05]"
+                  }`}>
+                    <item.icon className={`h-5 w-5 ${topic === item.label ? item.text : "text-gray-400 group-hover:text-gray-200"}`} />
                   </div>
-                  <span className={`text-xs font-medium ${topic === item.label ? "text-white" : "text-gray-500 group-hover:text-gray-300"} transition-colors`}>
+                  <span className={`text-xs font-semibold transition-colors ${
+                    topic === item.label ? "text-white" : "text-gray-400 group-hover:text-gray-200"
+                  }`}>
                     {item.label}
                   </span>
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Custom Topic */}
-          <div className="card p-6">
-            <div className="space-y-5">
-              <div>
-                <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2.5">
-                  <Sparkles className="w-4 h-4 text-purple-400" />
-                  Custom Topic
-                </label>
+            {/* Custom topic */}
+            <div className="mt-6">
+              <label htmlFor="custom-topic" className="mb-2.5 block text-sm font-medium text-gray-400">
+                Or type your own
+              </label>
+              <div className="relative">
+                <Sparkles className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-purple-400" />
                 <input
+                  id="custom-topic"
                   type="text"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="input-field"
+                  className="input-field h-14 pl-12 text-base"
                   placeholder="e.g. Pakistan History, Python, World War II..."
                   required
                 />
               </div>
+            </div>
+          </section>
 
-              <div className="h-px bg-gradient-to-r from-transparent via-purple-500/10 to-transparent" />
+          {/* Step 2: Settings */}
+          <section className="glass rounded-3xl p-5 md:p-7">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-pink-500 text-xs font-bold text-white shadow-lg shadow-amber-500/30">2</span>
+              <h2 className="text-base font-semibold text-gray-100">Tune the challenge</h2>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2.5">
-                    <span className="w-5 h-5 rounded-md bg-purple-500/10 flex items-center justify-center text-xs text-purple-400 font-bold">#</span>
-                    Questions
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setNumQuestions(Math.max(1, numQuestions - 1))}
-                      className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/5 hover:border-purple-500/25 hover:bg-purple-500/5 flex items-center justify-center text-lg text-gray-400 hover:text-white transition-all"
-                    >
-                      −
-                    </button>
-                    <div className="flex-1 text-center">
-                      <span className="text-2xl font-bold gradient-text-simple">{numQuestions}</span>
-                      <p className="text-[10px] text-gray-600 uppercase tracking-wider mt-0.5">questions</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setNumQuestions(Math.min(20, numQuestions + 1))}
-                      className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/5 hover:border-purple-500/25 hover:bg-purple-500/5 flex items-center justify-center text-lg text-gray-400 hover:text-white transition-all"
-                    >
-                      +
-                    </button>
-                  </div>
-
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2.5 mt-5">
-                    <Clock className="w-4 h-4 text-cyan-400" />
-                    Timer (seconds)
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setTimePerQuestion(Math.max(5, timePerQuestion - 5))}
-                      className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/5 hover:border-cyan-500/25 hover:bg-cyan-500/5 flex items-center justify-center text-lg text-gray-400 hover:text-white transition-all"
-                    >
-                      −
-                    </button>
-                    <div className="flex-1 text-center">
-                      <span className="text-2xl font-bold gradient-text-simple">{timePerQuestion}</span>
-                      <p className="text-[10px] text-gray-600 uppercase tracking-wider mt-0.5">sec / q</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setTimePerQuestion(Math.min(120, timePerQuestion + 5))}
-                      className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/5 hover:border-cyan-500/25 hover:bg-cyan-500/5 flex items-center justify-center text-lg text-gray-400 hover:text-white transition-all"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2.5">
-                    <span className="w-5 h-5 rounded-md bg-amber-500/10 flex items-center justify-center text-xs text-amber-400 font-bold">!</span>
-                    Difficulty
-                  </label>
-                  <div className="flex flex-col gap-1.5">
-                    {[
-                      { value: "easy", label: "Easy", color: "text-emerald-400", dot: "bg-emerald-400", active: "border-emerald-500/30 bg-emerald-500/8" },
-                      { value: "medium", label: "Medium", color: "text-amber-400", dot: "bg-amber-400", active: "border-amber-500/30 bg-amber-500/8" },
-                      { value: "hard", label: "Hard", color: "text-red-400", dot: "bg-red-400", active: "border-red-500/30 bg-red-500/8" },
-                    ].map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => setDifficulty(opt.value)}
-                        className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-sm font-medium transition-all ${
-                          difficulty === opt.value
-                            ? `${opt.active} ${opt.color}`
-                            : "border-transparent text-gray-500 hover:bg-white/[0.03] hover:text-gray-300"
-                        }`}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${difficulty === opt.value ? opt.dot : "bg-gray-600"}`} />
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2.5 mt-5">
-                    <Volume2 className="w-4 h-4 text-purple-400" />
-                    Voice Mode
-                  </label>
+            <div className="grid gap-4 md:grid-cols-3">
+              {/* Questions */}
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Questions</p>
+                <div className="flex items-center justify-between">
                   <button
                     type="button"
-                    onClick={() => setVoiceMode(!voiceMode)}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg border text-sm font-medium transition-all w-full ${
-                      voiceMode
-                        ? "border-purple-500/30 bg-purple-500/8 text-purple-400"
-                        : "border-transparent text-gray-500 hover:bg-white/[0.03] hover:text-gray-300"
-                    }`}
+                    aria-label="Fewer questions"
+                    onClick={() => setNumQuestions(Math.max(1, numQuestions - 1))}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-lg text-gray-300 transition-all hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white"
                   >
-                    <div className={`w-9 h-5 rounded-full transition-all relative ${voiceMode ? "bg-purple-500/30" : "bg-white/10"}`}>
-                      <div className={`absolute top-0.5 w-4 h-4 rounded-full transition-all ${voiceMode ? "left-[18px] bg-purple-400" : "left-0.5 bg-gray-500"}`} />
-                    </div>
-                    {voiceMode ? "Enabled" : "Disabled"}
+                    −
+                  </button>
+                  <div className="text-center">
+                    <span className="block text-3xl font-extrabold bg-gradient-to-r from-purple-300 to-fuchsia-300 bg-clip-text text-transparent">{numQuestions}</span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="More questions"
+                    onClick={() => setNumQuestions(Math.min(20, numQuestions + 1))}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-lg text-gray-300 transition-all hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white"
+                  >
+                    +
                   </button>
                 </div>
               </div>
-            </div>
-          </div>
 
+              {/* Timer */}
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                  <Clock className="h-3.5 w-3.5 text-cyan-400" /> Seconds per question
+                </p>
+                <div className="flex items-center justify-between">
+                  <button
+                    type="button"
+                    aria-label="Less time"
+                    onClick={() => setTimePerQuestion(Math.max(5, timePerQuestion - 5))}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-lg text-gray-300 transition-all hover:border-cyan-400/40 hover:bg-cyan-500/10 hover:text-white"
+                  >
+                    −
+                  </button>
+                  <div className="text-center">
+                    <span className="block text-3xl font-extrabold bg-gradient-to-r from-cyan-300 to-sky-300 bg-clip-text text-transparent">{timePerQuestion}</span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="More time"
+                    onClick={() => setTimePerQuestion(Math.min(120, timePerQuestion + 5))}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-lg text-gray-300 transition-all hover:border-cyan-400/40 hover:bg-cyan-500/10 hover:text-white"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Difficulty */}
+              <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Difficulty</p>
+                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-black/30 p-1">
+                  {[
+                    { value: "easy", label: "Easy", active: "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40" },
+                    { value: "medium", label: "Medium", active: "bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/40" },
+                    { value: "hard", label: "Hard", active: "bg-red-500/20 text-red-300 ring-1 ring-red-400/40" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setDifficulty(opt.value)}
+                      aria-pressed={difficulty === opt.value}
+                      className={`rounded-lg py-2 text-xs font-semibold transition-all ${
+                        difficulty === opt.value ? opt.active : "text-gray-500 hover:text-gray-300"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Voice mode */}
+            <button
+              type="button"
+              onClick={() => setVoiceMode(!voiceMode)}
+              aria-pressed={voiceMode}
+              className={`mt-4 flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all ${
+                voiceMode
+                  ? "border-purple-400/35 bg-purple-500/10"
+                  : "border-white/[0.06] bg-white/[0.02] hover:border-white/12"
+              }`}
+            >
+              <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${voiceMode ? "bg-purple-500/20" : "bg-white/[0.05]"}`}>
+                <Volume2 className={`h-5 w-5 ${voiceMode ? "text-purple-300" : "text-gray-500"}`} />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-gray-100">Voice mode</p>
+                <p className="text-xs text-gray-500">Read questions aloud and answer by speaking</p>
+              </div>
+              <div className={`relative h-6 w-11 rounded-full transition-colors ${voiceMode ? "bg-gradient-to-r from-purple-500 to-cyan-500" : "bg-white/10"}`}>
+                <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${voiceMode ? "left-[22px]" : "left-0.5"}`} />
+              </div>
+            </button>
+          </section>
+
+          {/* Step 3: Generate */}
           <button
             type="submit"
             disabled={loading || !topic.trim()}
-            className="btn-primary w-full flex items-center justify-center gap-2 py-4 text-base"
+            className="group relative flex h-16 w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-cyan-500 text-lg font-bold text-white shadow-[0_15px_40px_-10px_rgba(168,85,247,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_50px_-10px_rgba(168,85,247,0.8)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-y-0"
           >
+            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             {loading ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="h-5 w-5 animate-spin" />
                 Generating with AI...
               </>
             ) : (
               <>
-                <Sparkles className="w-5 h-5" />
+                <Sparkles className="h-5 w-5" />
                 Generate Quiz
               </>
             )}
           </button>
         </form>
 
+        {/* Recent quizzes */}
         {recentQuizzes.length > 0 && (
-          <div className="mt-10">
-            <div className="flex items-center gap-2 mb-4">
-              <Clock className="w-4 h-4 text-purple-400" />
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Recent Quizzes</h2>
+          <div className="mt-14">
+            <div className="mb-5 flex items-center gap-2.5">
+              <Clock className="h-4 w-4 text-purple-400" />
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-400">Recent quizzes</h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {recentQuizzes.slice(0, 6).map((q: any) => (
-                <div key={q.id} className="relative group/card">
-                  <Link
-                    href={`/quiz/${q.id}`}
-                    className="card p-4 hover:border-purple-500/20 transition-all block"
-                  >
-                    <p className="text-sm font-medium truncate group-hover/card:text-purple-300 transition-colors pr-5">{q.title}</p>
-                    <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
-                      <span className={`badge ${
-                        q.difficulty === "easy" ? "badge-easy" : q.difficulty === "hard" ? "badge-hard" : "badge-medium"
-                      }`}>{q.difficulty}</span>
-                      <span>{q.question_count} questions</span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {recentQuizzes.slice(0, 6).map((q: any) => {
+                const accent =
+                  q.difficulty === "easy" ? "from-emerald-400 to-teal-500"
+                  : q.difficulty === "hard" ? "from-red-400 to-rose-500"
+                  : "from-amber-400 to-orange-500"
+                return (
+                  <div key={q.id} className="group/card relative">
+                    <Link
+                      href={`/quiz/${q.id}`}
+                      className="glass relative block overflow-hidden rounded-2xl p-4 pl-5 transition-all duration-300 hover:-translate-y-1 hover:border-purple-400/30"
+                    >
+                      <span className={`absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b ${accent}`} />
+                      <p className="truncate pr-14 text-sm font-semibold text-gray-100 transition-colors group-hover/card:text-purple-200">{q.title}</p>
+                      <div className="mt-2 flex items-center gap-3 text-xs text-gray-500">
+                        <span className={`badge ${
+                          q.difficulty === "easy" ? "badge-easy" : q.difficulty === "hard" ? "badge-hard" : "badge-medium"
+                        }`}>{q.difficulty}</span>
+                        <span>{q.question_count} questions</span>
+                      </div>
+                    </Link>
+                    <div className="absolute right-3 top-3 flex items-center gap-1.5 opacity-0 transition-all group-hover/card:opacity-100">
+                      <button
+                        type="button"
+                        aria-label="Export quiz"
+                        onClick={(e) => { e.preventDefault(); handleExport(q.id) }}
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] transition-colors hover:bg-purple-500/20"
+                      >
+                        <Download className="h-3.5 w-3.5 text-gray-400 hover:text-purple-300" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Delete quiz"
+                        onClick={(e) => handleDeleteQuiz(q.id, e)}
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] transition-colors hover:bg-red-500/20"
+                      >
+                        <X className="h-3.5 w-3.5 text-gray-400 hover:text-red-400" />
+                      </button>
                     </div>
-                  </Link>
-                  <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover/card:opacity-100 transition-all">
-                    <button
-                      onClick={(e) => { e.preventDefault(); handleExport(q.id) }}
-                      className="w-6 h-6 rounded-full bg-white/[0.04] hover:bg-purple-500/15 flex items-center justify-center"
-                    >
-                      <Download className="w-3 h-3 text-gray-500 hover:text-purple-400" />
-                    </button>
-                    <button
-                      onClick={(e) => handleDeleteQuiz(q.id, e)}
-                      className="w-6 h-6 rounded-full bg-white/[0.04] hover:bg-red-500/15 flex items-center justify-center"
-                    >
-                      <X className="w-3 h-3 text-gray-500 hover:text-red-400" />
-                    </button>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         )}
