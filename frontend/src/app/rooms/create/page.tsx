@@ -61,8 +61,6 @@ export default function CreateRoomPage() {
   const [voiceMode, setVoiceMode] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  const [createdCode, setCreatedCode] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
   const [documentFile, setDocumentFile] = useState<File | null>(null)
   const [uploadedDoc, setUploadedDoc] = useState<any | null>(null)
   const [uploadingDoc, setUploadingDoc] = useState(false)
@@ -163,7 +161,7 @@ export default function CreateRoomPage() {
           video_enabled: videoEnabled,
           voice_mode: voiceMode,
         })
-        setCreatedCode(result.room_code)
+        router.push(`/rooms/${result.room_code}`)
       } else {
         const result = await api.rooms.create({
           topic: topic,
@@ -173,7 +171,7 @@ export default function CreateRoomPage() {
           video_enabled: videoEnabled,
           voice_mode: voiceMode,
         })
-        setCreatedCode(result.room_code)
+        router.push(`/rooms/${result.room_code}`)
       }
     } catch (err: any) {
       setError(err.message || "Failed to create room")
@@ -182,13 +180,6 @@ export default function CreateRoomPage() {
     setLoading(false)
   }
 
-  const handleCopy = () => {
-    if (createdCode) {
-      navigator.clipboard.writeText(createdCode)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
 
   const handleModeSelect = (selectedMode: "topic" | "custom" | "document") => {
     setMode(selectedMode)
@@ -206,87 +197,6 @@ export default function CreateRoomPage() {
     { label: "Room details", description: "Name, settings, and difficulty" },
     { label: "Create room", description: "Review and launch" },
   ]
-
-  if (createdCode) {
-    const inviteUrl = typeof window !== "undefined" ? `${window.location.origin}/rooms/join?code=${createdCode}` : ""
-    return (
-      <div className="min-h-screen px-4 pt-28 pb-24">
-        <div className="mx-auto max-w-xl text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-400/10">
-            <Check className="h-8 w-8 text-emerald-300" />
-          </div>
-          <p className="text-sm font-medium text-purple-300">Room ready</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight">Your room is live</h1>
-          <p className="mt-3 text-gray-400">Share the code. Players can join from any device.</p>
-
-          <div className="mt-10 rounded-3xl border border-white/10 bg-[#0e0e24] p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gray-500">Room code</p>
-            <div className="mt-3 font-mono text-6xl font-extrabold tracking-[0.2em] text-white">{createdCode}</div>
-
-            {inviteUrl && (
-              <div className="mt-8 flex flex-col items-center gap-6 border-t border-white/[0.08] pt-8 sm:flex-row sm:text-left">
-                <div className="shrink-0 rounded-2xl bg-white p-3">
-                  <QRCodeSVG value={inviteUrl} size={132} />
-                </div>
-                <div className="min-w-0 flex-1 space-y-3">
-                  <p className="text-sm font-semibold text-white">Invite link</p>
-                  <p className="text-xs text-gray-500">Friends can scan the QR code or open the link.</p>
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
-                    <span className="flex-1 truncate text-xs text-gray-400">{inviteUrl}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(inviteUrl)
-                        setCopied(true)
-                        setTimeout(() => setCopied(false), 2000)
-                      }}
-                      className="shrink-0 text-xs font-semibold text-purple-300 hover:text-purple-200"
-                    >
-                      {copied ? "Copied!" : "Copy"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                const url = inviteUrl
-                if (navigator.share) {
-                  navigator.share({ title: "Join my quiz room!", url }).catch(() => {})
-                } else {
-                  navigator.clipboard.writeText(url)
-                  setCopied(true)
-                  setTimeout(() => setCopied(false), 2000)
-                }
-              }}
-              className="inline-flex items-center gap-2 rounded-xl bg-purple-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-purple-400"
-            >
-              <Share2 className="h-4 w-4" /> Share invite
-            </button>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 font-semibold text-gray-200 transition-colors hover:bg-white/[0.04]"
-            >
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {copied ? "Copied!" : "Copy code"}
-            </button>
-            <button
-              type="button"
-              onClick={() => router.push(`/rooms/${createdCode}`)}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 font-semibold text-gray-200 transition-colors hover:bg-white/[0.04]"
-            >
-              <Users className="h-4 w-4" /> Enter room
-            </button>
-          </div>
-        </div>
-      </div>
-    )
-  }
 
   const pathOptions = [
     { key: "topic" as const, title: "From a topic", desc: "Pick a ready-made category and start fast.", icon: Sparkles, color: "text-purple-300" },
